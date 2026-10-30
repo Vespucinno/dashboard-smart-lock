@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gate Control | RFID Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>GATE<span>OS</span></strong><small>ACCESS CONTROL</small></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+      <a class="nav-item" href="#logs"><span class="nav-icon">≋</span> Access logs</a>
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <div class="system-top"><span class="pulse-dot"></span><span>LOCAL SYSTEM</span></div>
+          <p>RFID Gate Controller</p>
+          <small>ESP32 · MQTT · Python</small>
+        </div>
+        <div class="side-foot">GATEOS <span>v1.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">CONTROL CENTER / DOOR 01</div>
+          <h1>Access overview<span class="heading-dot">.</span></h1>
+        </div>
+        <div class="topbar-right">
+          <div class="connection-pill" id="mqtt-pill"><span class="status-dot"></span><span id="mqtt-label">Connecting MQTT</span></div>
+          <div class="avatar">R</div>
+        </div>
+      </header>
+
+      <section class="welcome-row" id="overview">
+        <div>
+          <p class="muted">SINGLE-POINT ACCESS MANAGEMENT</p>
+          <h2>Gerbang utama</h2>
+          <p class="subheading">Pantau status gerbang dan aktivitas kartu RFID secara real-time.</p>
+        </div>
+        <div class="clock-block"><span class="clock-label">WAKTU LOKAL</span><strong id="clock">--:--:--</strong><small id="date-label">Memuat tanggal...</small></div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-head"><span>Total pemindaian</span><span class="stat-icon">⌁</span></div>
+          <div class="stat-value" id="total-scans">0</div>
+          <div class="stat-foot">Seluruh log yang tersimpan</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span>Akses diberikan</span><span class="stat-icon success-icon">✓</span></div>
+          <div class="stat-value" id="granted-count">0</div>
+          <div class="stat-foot"><span class="mini-dot green"></span> UID terdaftar</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span>Akses ditolak</span><span class="stat-icon danger-icon">×</span></div>
+          <div class="stat-value" id="denied-count">0</div>
+          <div class="stat-foot"><span class="mini-dot red"></span> UID tidak terdaftar</div>
+        </article>
+        <article class="stat-card gate-stat">
+          <div class="stat-head"><span>Status gerbang</span><span class="stat-icon">↗</span></div>
+          <div class="stat-value state-value" id="gate-state-text">UNKNOWN</div>
+          <div class="stat-foot" id="gate-state-foot"><span class="mini-dot"></span> Menunggu status ESP32</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel gate-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">LIVE VISUALIZATION</div><h3>Gerbang virtual</h3></div>
+            <span class="door-tag">DOOR 01</span>
+          </div>
+          <div class="gate-scene" id="gate-scene" data-state="unknown">
+            <div class="scene-grid"></div>
+            <div class="scene-scanline"></div>
+            <div class="gate-structure">
+              <div class="gate-post left-post"><div class="post-light"></div></div>
+              <div class="gate-post right-post"><div class="post-light"></div></div>
+              <div class="gate-barrier"><div class="barrier-stripes"></div><div class="barrier-tip"></div></div>
+              <div class="gate-base left-base"></div><div class="gate-base right-base"></div>
+              <div class="ground-line"></div>
+            </div>
+            <div class="scene-status"><span class="scene-status-dot"></span><span id="scene-state-label">STATUS UNKNOWN</span></div>
+            <div class="scene-coordinates">GATE_01 <span>RFID NODE</span></div>
+          </div>
+          <div class="gate-controls">
+            <div class="gate-description"><strong id="gate-action-title">Menunggu koneksi</strong><p id="gate-action-desc">Status gerbang akan diperbarui dari ESP32 melalui MQTT.</p></div>
+            <div class="control-buttons">
+              <button class="btn btn-open" id="unlock-btn" type="button"><span>↗</span> Buka</button>
+              <button class="btn btn-lock" id="lock-btn" type="button"><span>⌑</span> Kunci</button>
+            </div>
+          </div>
+          <div class="notice" id="notice" role="status"></div>
+        </article>
+
+        <article class="panel recent-panel">
+          <div class="panel-heading"><div><div class="eyebrow">LATEST EVENT</div><h3>Pemindaian terakhir</h3></div><span class="live-badge"><span></span> LIVE</span></div>
+          <div class="latest-content" id="latest-event">
+            <div class="empty-orb">⌁</div><p>Belum ada aktivitas RFID</p><small>Event akan muncul setelah kartu dipindai.</small>
+          </div>
+          <div class="recent-footer"><span class="mini-dot"></span><span>Data diterima melalui MQTT</span></div>
+        </article>
+      </section>
+
+      <section class="panel logs-panel" id="logs">
+        <div class="logs-heading">
+          <div><div class="eyebrow">EVENT STREAM / DATABASE</div><h3>Riwayat akses</h3><p class="subheading">Riwayat disimpan di database lokal dan dapat diekspor ke CSV.</p></div>
+          <div class="logs-actions"><span class="records-count" id="records-count">0 RECORDS</span><a class="btn btn-export" href="/api/export.csv"><span>↓</span> Download CSV</a></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>WAKTU</th><th>NAMA PEMILIK</th><th>STATUS AKSES</th><th>ID PINTU</th><th>SUMBER</th></tr></thead>
+            <tbody id="logs-body"><tr><td colspan="6" class="table-empty">Belum ada log. Pindai kartu RFID untuk memulai.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span><span class="mini-dot green"></span> Penyimpanan lokal aktif</span><span id="refresh-label">Pembaruan otomatis setiap 3 detik</span></div>
+      </section>
+      <footer class="footer"><span>GATEOS / RFID ACCESS MONITOR</span><span>PYTHON BACKEND <i>·</i> MQTT TRANSPORT</span></footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
