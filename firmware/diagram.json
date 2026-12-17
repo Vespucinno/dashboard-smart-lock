@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -289.66,
+      "left": -207.5,
+      "rotate": 270,
+      "attrs": {}
+    },
+    { "type": "board-mfrc522", "id": "rfid1", "top": -415.45, "left": 99.44, "attrs": {} },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -90.9,
+      "left": -492.3,
+      "rotate": 270,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -109.2,
+      "left": -53.8,
+      "attrs": { "color": "green" }
+    },
+    { "type": "wokwi-servo", "id": "servo2", "top": -472.4, "left": -643.2, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "rfid1:3.3V", "esp:3V3", "green", [ "h0" ] ],
+    [ "rfid1:GND", "esp:GND.1", "black", [ "h0" ] ],
+    [ "esp:19", "rfid1:MISO", "green", [ "h-182.4", "v9.6", "h-86.4", "v9.6" ] ],
+    [ "esp:18", "rfid1:SCK", "green", [ "h-172.8", "v-38.4" ] ],
+    [ "esp:23", "rfid1:MOSI", "green", [ "h-163.2", "v-38.4", "h-96" ] ],
+    [ "esp:GND.1", "esp:GND.2", "black", [ "h0" ] ],
+    [ "esp:0", "rfid1:RST", "green", [ "h-134.4", "v-38.4", "h-105.6", "v-57.6", "h-105.6" ] ],
+    [ "esp:5", "rfid1:SDA", "green", [ "h38.4", "v-153.6", "h-201.6", "v-38.4", "h-105.6" ] ],
+    [ "rfid1:RST", "esp:22", "green", [ "h0" ] ],
+    [ "esp:2", "led1:A", "green", [ "h0" ] ],
+    [ "led1:C", "esp:GND.1", "green", [ "v0" ] ],
+    [ "servo2:GND", "esp:GND.2", "black", [ "h0" ] ],
+    [ "servo2:PWM", "esp:13", "green", [ "h-67.2", "v38.6", "h-28.8" ] ],
+    [ "servo2:V+", "esp:5V", "red", [ "h0" ] ],
+    [ "bz1:1", "esp:GND.2", "green", [ "v0" ] ],
+    [ "bz1:2", "esp:25", "green", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}
